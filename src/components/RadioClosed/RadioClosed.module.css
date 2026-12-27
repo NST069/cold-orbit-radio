@@ -1,0 +1,130 @@
+.page {
+  min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.content {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+}
+
+.foreground {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.watermark {
+  position: absolute;
+  top: -150px;
+  right: -80px;
+  width: clamp(280px, 35vw, 450px);
+  height: auto;
+  opacity: 0.12;
+  pointer-events: none;
+  user-select: none;
+}
+
+.stationName {
+  color: var(--color-text-secondary);
+  font-family: monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: clamp(24px, 5vw, 32px);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.status {
+  color: var(--color-text-secondary);
+  font-family: monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  opacity: 0.7;
+}
+
+.description {
+  max-width: 460px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.social {
+  width: min(500px, 100%);
+  margin-top: 16px;
+}
+
+.sectionLabel {
+  color: var(--color-text-secondary);
+  font-family: monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+}
+
+.divider {
+  width: 100%;
+  border-color: var(--color-border);
+}
+
+.telegramLink {
+  color: var(--color-text-secondary);
+  font-family: monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.telegramLink:hover {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.telegramIcon {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+
+.footer {
+  margin-top: 32px;
+  color: var(--color-text-secondary);
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  opacity: 0.5;
+}
+
+@media (max-width: 768px) {
+  .page {
+    padding: 32px 20px;
+  }
+
+  .watermark {
+    top: -100px;
+    right: 50%;
+    width: 280px;
+    transform: translateX(50%);
+  }
+
+  .description {
+    max-width: 360px;
+  }
+}

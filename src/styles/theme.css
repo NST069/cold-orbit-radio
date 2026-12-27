@@ -1,0 +1,37 @@
+:root {
+    /* Background */
+    --color-bg: #111216;
+    --color-bg-secondary: #191a20;
+
+    /* Text */
+    --color-text: #e9e8e8;
+    --color-text-secondary: #a09da4;
+    --color-text-muted: #777780;
+
+    /* Accent */
+    --color-accent: #9b8eae;
+    --color-accent-hover: #b0a3c2;
+    --color-accent-muted: rgb(155 142 174 / 16%);
+
+    /* Borders */
+    --color-border: #2a2a31;
+
+    /* Player */
+    --color-player-track: #35353d;
+    --color-player-fill: var(--color-accent);
+}
+
+.page {
+    transition:
+        --mood-accent 400ms ease,
+        background-color 400ms ease;
+}
+
+a {
+    color: var(--color-accent);
+    transition: color 200ms ease;
+}
+
+a:hover {
+    color: var(--color-accent-hover) !important;
+}

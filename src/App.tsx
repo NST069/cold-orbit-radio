@@ -1,18 +1,31 @@
-import { Flex, Layout, Grid } from 'antd';
-import { RadioHeader } from './components/RadioHeader';
-import { NowPlaying } from './components/NowPlaying';
-import { TransmissionLog } from './components/TransmissionLog';
-import { RadioClosed } from './components/RadioClosed';
+import { useEffect, useState } from 'react';
+import {
+    Box,
+    Container,
+    Stack,
+    Text,
+} from '@mantine/core';
+
+import classes from './App.module.css';
+import { applyMoodTheme } from './theme/applyMoodTheme';
+
 import { useRadio } from './hooks/useRadio';
 import { usePageTitle } from './hooks/usePageTitle';
-import Colors from './util/Palette';
-import { TransmissionDivider } from './components/TransmissionDivider';
+import type { TrackInfo } from './api/radioApi';
 
-const { Header, Content } = Layout;
+import NowPlaying, {
+    type RadioStatus
+} from './components/NowPlaying/NowPlaying';
+import AudioPlayer from './components/AudioPlayer/AudioPlayer';
+import TrackHistory from './components/TrackHistory/TrackHistory';
+import RadioClosed from './components/RadioClosed/RadioClosed';
+import Header from './components/Header/Header';
+import DjFeed from './components/DjFeed/DjFeed';
 
-const STREAM_URL = process.env.REACT_APP_RADIOSTREAM_ENDPOINT;
-
+const radioStatus: RadioStatus = 'playing';
 const RADIO_CLOSED = process.env.REACT_APP_RADIO_CLOSED === 'true';
+
+const streamUrl = process.env.REACT_APP_RADIOSTREAM_ENDPOINT;
 
 const App = () => {
     const {
@@ -27,61 +40,53 @@ const App = () => {
         nowPlaying?.title
     );
 
-    const screens = Grid.useBreakpoint();
-    const isMobile = !screens.md;
+    const [syncedHistory, setSyncedHistory] = useState<TrackInfo[] | null>(null);
 
-    console.log(process.env.REACT_APP_RADIO_CLOSED, RADIO_CLOSED)
+    useEffect(() => {
+        if (!nowPlaying?.id || !playbackHistory?.length) return;
+
+        if (playbackHistory[0].trackId !== nowPlaying.id) return;
+
+        setSyncedHistory(playbackHistory);
+    }, [nowPlaying?.id, playbackHistory]);
+
+    useEffect(() => {
+        applyMoodTheme(radioInfo?.mood);
+    }, [radioInfo?.mood]);
 
     return (
-        <Layout style={{
-            minHeight: '100vh',
-            background: Colors.BG_BASE,
-        }}>
-            <Header style={{ background: Colors.BG_BLACK }}>
-                <RadioHeader
-                    listeners={radioInfo?.listeners ?? 0}
-                    loading={RADIO_CLOSED ? false : loading} />
-            </Header>
+        <Box className={classes.page}>
+            <Container size={1600} className={classes.container}>
+                <Header
+                    listeners={radioInfo?.listeners}
+                    loading={loading}
+                />
 
-            <Content
-                style={{
-                    width: '100%',
-                    boxSizing: 'border-box',
-                    overflowX: 'hidden',
-                }}
-            >
-                <Flex
-                    justify="center"
-                    align="center"
-                    style={{
-                        minHeight: 'calc(100vh - 64px)',
-                        padding: 40,
-                    }}
-                >
-                    {RADIO_CLOSED
-                        ? <RadioClosed />
-                        : <Flex
-                            vertical={isMobile}
-                            align="center"
-                            justify="center"
-                            gap={isMobile ? 48 : 80}
-                            style={{
-                                width: '100%',
-                                maxWidth: 1050,
-                                boxSizing: 'border-box',
-                            }}
-                        >
+                {RADIO_CLOSED
+                    ? <RadioClosed />
+                    : <Box className={classes.layout}>
+                        <Stack gap="xl" className={classes.main}>
                             <NowPlaying
-                                artist={nowPlaying?.performer}
-                                title={nowPlaying?.title}
-                                streamUrl={STREAM_URL} />
-                            {!isMobile && <TransmissionDivider />}
-                            <TransmissionLog tracks={playbackHistory} />
-                        </Flex>
-                    }
-                </Flex>
-            </Content>
-        </Layout>
+                                status={radioStatus}
+                                track={nowPlaying}
+                            />
+
+                            <AudioPlayer streamUrl={streamUrl} />
+
+                            <TrackHistory tracks={syncedHistory} currentTrackId={nowPlaying?.id} />
+                        </Stack>
+
+                        <Box component="aside" className={classes.sidebar}>
+                            <Text className={classes.sectionLabel}>
+                                DJ FEED
+                            </Text>
+
+                            <DjFeed />
+                        </Box>
+                    </Box>
+                }
+            </Container>
+        </Box>
     );
 }
 
