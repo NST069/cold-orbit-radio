@@ -9,6 +9,8 @@ import {
 
 import classes from './AudioPlayer.module.css';
 
+import AudioVisualizer from '../AudioVisualizer/AudioVisualizer';
+
 interface AudioPlayerProps {
     streamUrl?: string;
 }
@@ -115,6 +117,11 @@ const AudioPlayer = ({ streamUrl }: AudioPlayerProps) => {
                             bar: classes.sliderBar,
                             thumb: classes.sliderThumb,
                         }}
+                    />
+
+                    <AudioVisualizer
+                        playing={playing}
+                        muted={muted}
                     />
                 </>
             )}
