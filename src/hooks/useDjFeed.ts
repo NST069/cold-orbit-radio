@@ -29,6 +29,9 @@ export function useDjFeed() {
         onEose: () => {
           setLoading(false);
         },
+        onClose: () => {
+          setLoading(true);
+        }
       });
     } catch (err) {
       setError(

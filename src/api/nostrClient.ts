@@ -2,7 +2,9 @@ import { SimplePool } from 'nostr-tools/pool';
 import * as nip19 from 'nostr-tools/nip19';
 import type { Event } from 'nostr-tools';
 
-const pool = new SimplePool();
+const pool = new SimplePool({
+  enableReconnect: true,
+});
 
 const npub = process.env.REACT_APP_NOSTR_NPUB?.trim();
 const relayConfig = process.env.REACT_APP_NOSTR_RELAYS;
@@ -35,11 +37,13 @@ function getRelays(): string[] {
 interface SubscriptionCallbacks {
   onEvent: (event: Event) => void;
   onEose: () => void;
+  onClose: () => void;
 }
 
 export function subscribeToDjPosts({
   onEvent,
   onEose,
+  onClose,
 }: SubscriptionCallbacks): () => void {
   const pubkey = getPublicKey();
   const relays = getRelays();
@@ -58,7 +62,8 @@ export function subscribeToDjPosts({
     {
       onevent: onEvent,
       oneose: onEose,
-    },
+      onclose: onClose,
+    }
   );
 
   return () => subscription.close();
