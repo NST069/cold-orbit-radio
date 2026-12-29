@@ -23,7 +23,7 @@ const TrackHistory = ({ tracks, currentTrackId }: TrackHistoryProps) => {
                 <AnimatePresence initial={false}>
                     {safeTracks.map((track) => (
                         <motion.div
-                            key={track.trackId}
+                            key={`${track.trackId}-${track.playedAt}`}
                             layout
                             initial={{ opacity: 0, y: -12 }}
                             animate={{ opacity: 1, y: 0 }}

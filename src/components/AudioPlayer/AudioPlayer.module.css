@@ -25,6 +25,13 @@
   flex: 1;
 }
 
+.volume :global(.mantine-Slider-label) {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 4px;
+}
+
 .sliderTrack {
   background: var(--color-player-track);
 }

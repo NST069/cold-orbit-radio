@@ -33,7 +33,7 @@ const DjFeed = () => {
             <AnimatePresence initial={false}>
                 {visiblePosts.map((post) => (
                     <motion.div
-                        key={post.id}
+                        key={`${post.id}-${post.created_at}`}
                         layout
                         initial={{ opacity: 0, y: -12 }}
                         animate={{ opacity: 1, y: 0 }}
