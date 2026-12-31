@@ -44,7 +44,7 @@ export interface PlaybackHistory {
 export interface TrackInfo {
     artist: string;
     title: string;
-    playedAt: string;
+    playedAt: number;
 }
 
 export interface PlaybackHistory {
