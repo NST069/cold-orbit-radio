@@ -1,46 +1,88 @@
-# Getting Started with Create React App
+# Cold Orbit Radio — Web Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Веб-интерфейс Cold Orbit Radio. Frontend — отдельный репозиторий единого продукта; backend и инфраструктура находятся в [cold-orbit-radio_core](https://github.com/NST069/cold-orbit-radio_core).
 
-## Available Scripts
+## Возможности
 
-In the project directory, you can run:
+- Now Playing и информация о радиостанции.
+- HTML audio player с volume / mute controls.
+- Audio visualizer.
+- История воспроизведения.
+- Radio closed state.
+- DJ Feed из Nostr relays.
+- Mood-aware UI.
 
-### `npm start`
+## Stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- React `^19.2.3`
+- TypeScript `^5.9.3`
+- Mantine `^9.9.2`
+- Tabler Icons
+- Framer Motion `^15.0.3`
+- `nostr-tools ^2.27.0`
+- CRACO 7.1 + React Scripts 5.0.1
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## Локальная разработка
 
-### `npm test`
+```bash
+npm install
+npm start
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Другие scripts:
 
-### `npm run build`
+```bash
+npm run build
+npm test
+npm run lint
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+В `package.json` задан development proxy `http://localhost:8081`; сверяй локальный backend endpoint и `.env` при разработке.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Environment
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Скопировать `.env.example` в `.env` и задать значения:
 
-### `npm run eject`
+| Variable | Назначение |
+|---|---|
+| `REACT_APP_ENDPOINT` | Base URL публичного backend API; ожидается Nginx API base с маршрутом `/api` |
+| `REACT_APP_RADIOSTREAM_ENDPOINT` | URL Icecast stream через Nginx |
+| `REACT_APP_RADIO_CLOSED` | Переключение closed-radio view |
+| `REACT_APP_NOSTR_NPUB` | Nostr public key DJ account в npub формате |
+| `REACT_APP_NOSTR_RELAYS` | Comma-separated список Nostr relay URLs |
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+Не добавлять private keys и другие секреты в frontend environment: `REACT_APP_*` переменные попадают в клиентский bundle.
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Backend integration
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+Frontend использует Rotation API:
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+- Radio info: `GET /`.
+- Now Playing: `GET /now-playing`.
+- Playback history: `GET /history`.
 
-## Learn More
+На публичном gateway запросы идут через `/api/`; Nginx проксирует их к Rotation и добавляет внутренний `/api/v1/` prefix. Точное значение `REACT_APP_ENDPOINT` должно соответствовать deployment URL.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+`useRadio` загружает radio info, now-playing и history совместно примерно раз в 10 секунд. При временной ошибке сохраняется последняя успешно загруженная информация.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Аудио воспроизводится не через REST API, а отдельным URL `REACT_APP_RADIOSTREAM_ENDPOINT`.
+
+## DJ Feed / Nostr
+
+- Frontend использует `SimplePool` из `nostr-tools`.
+- Author задаётся через `REACT_APP_NOSTR_NPUB`.
+- Relays задаются через `REACT_APP_NOSTR_RELAYS`.
+- Подписка читает kind `1` и ограничивает выборку последними событиями.
+- Posts дедуплицируются и сортируются по времени публикации.
+- Track metadata и `t` tags используются при отображении DJ posts.
+
+DJ Feed читает Nostr relays напрямую. Это отдельный поток от HTTP API Rotation.
+
+## Документация всей системы
+
+Frontend и backend — единый продукт. Общие схемы, контуры, описание сервисов и event flows находятся в [backend documentation](https://github.com/NST069/cold-orbit-radio_core/tree/main/docs):
+
+- [Architecture](https://github.com/NST069/cold-orbit-radio_core/blob/main/docs/ARCHITECTURE.md)
+- [Services](https://github.com/NST069/cold-orbit-radio_core/blob/main/docs/SERVICES.md)
+- [Event flows](https://github.com/NST069/cold-orbit-radio_core/blob/main/docs/EVENT_FLOWS.md)
+- [Roadmap](https://github.com/NST069/cold-orbit-radio_core/blob/main/docs/ROADMAP.md)
