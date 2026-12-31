@@ -1,49 +1,76 @@
-import { useCallback, useEffect, useState } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+} from 'react';
+
 import {
     fetchNowPlaying,
     NowPlaying,
     fetchRadioInfo,
     RadioInfo,
     fetchHistory,
-    TrackInfo
+    TrackInfo,
 } from '../api/radioApi';
 
 const RADIO_CLOSED = process.env.REACT_APP_RADIO_CLOSED === 'true';
 
-interface UseRadioResult {
+interface RadioData {
     nowPlaying: NowPlaying | null;
     radioInfo: RadioInfo | null;
     playbackHistory: TrackInfo[] | null;
+}
+
+interface UseRadioResult extends RadioData {
     loading: boolean;
     error: Error | null;
     refresh: () => Promise<void>;
 }
 
+const initialData: RadioData = {
+    nowPlaying: null,
+    radioInfo: null,
+    playbackHistory: null,
+};
+
 export function useRadio(): UseRadioResult {
-    const [nowPlaying, setNowPlaying] = useState<NowPlaying | null>(null);
-
-    const [radioInfo, setRadioInfo] = useState<RadioInfo | null>(null);
-
-    const [playbackHistory, setPlaybackHistory] = useState<TrackInfo[] | null>(null);
-
+    const [data, setData] = useState<RadioData>(initialData);
     const [loading, setLoading] = useState(true);
-
     const [error, setError] = useState<Error | null>(null);
 
+    const inFlight = useRef(false);
+    const hasLoaded = useRef(false);
+
     const refresh = useCallback(async () => {
+        if (inFlight.current) return;
+
+        inFlight.current = true;
+
+        if (!hasLoaded.current) {
+            setLoading(true);
+        }
+
         try {
             setError(null);
-            setLoading(true);
 
-            const nowPlayingData = await fetchNowPlaying();
-            setNowPlaying(nowPlayingData);
+            const [
+                nowPlaying,
+                radioInfo,
+                playbackHistory,
+            ] = await Promise.all([
+                fetchNowPlaying(),
+                fetchRadioInfo(),
+                fetchHistory(),
+            ]);
 
-            const radioInfoData = await fetchRadioInfo();
-            setRadioInfo(radioInfoData);
+            setData({
+                nowPlaying,
+                radioInfo,
+                playbackHistory,
+            });
 
-            const playbackHistoryData = await fetchHistory();
-            setPlaybackHistory(playbackHistoryData);
-
+            hasLoaded.current = true;
         } catch (error) {
             setError(
                 error instanceof Error
@@ -51,28 +78,26 @@ export function useRadio(): UseRadioResult {
                     : new Error('Unknown error')
             );
         } finally {
+            inFlight.current = false;
             setLoading(false);
         }
     }, []);
 
     useEffect(() => {
-        if (RADIO_CLOSED) return;
+        if (RADIO_CLOSED) {
+            setLoading(false);
+            return;
+        }
+
         refresh();
 
-        const interval = setInterval(
-            refresh,
-            10_000
-        );
+        const interval = setInterval(refresh, 10_000);
 
-        return () => {
-            clearInterval(interval);
-        };
+        return () => clearInterval(interval);
     }, [refresh]);
 
     return {
-        nowPlaying,
-        radioInfo,
-        playbackHistory,
+        ...data,
         loading,
         error,
         refresh,

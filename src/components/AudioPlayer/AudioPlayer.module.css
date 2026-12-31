@@ -1,0 +1,62 @@
+.player {
+  min-height: 48px;
+}
+
+.player audio {
+  display: none;
+}
+
+.prompt {
+  min-width: 0;
+}
+
+.promptTitle {
+  color: var(--color-accent);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.promptDescription {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.volume {
+  flex: 1;
+}
+
+.volume :global(.mantine-Slider-label) {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 4px;
+}
+
+.sliderTrack {
+  background: var(--color-player-track);
+}
+
+.sliderBar {
+  background: var(--color-accent);
+}
+
+.sliderThumb {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

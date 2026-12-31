@@ -1,0 +1,53 @@
+.post {
+  padding: 22px 0;
+}
+
+.post:last-child .divider {
+  display: none;
+}
+
+.author {
+  color: var(--color-text-secondary);
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.time {
+  color: var(--color-text-muted);
+  font-family: monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.content {
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.trackIcon {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.track {
+  min-width: 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.topic {
+  color: var(--color-text-muted);
+  font-family: monospace;
+  font-size: 11px;
+}
+
+.divider {
+  margin-top: 22px;
+  border-color: var(--color-border);
+}

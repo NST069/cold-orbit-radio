@@ -1,5 +1,5 @@
 export interface NowPlaying {
-    id: number;
+    id: string;
     title: string;
     performer: string;
     duration: number;
@@ -7,20 +7,44 @@ export interface NowPlaying {
 }
 
 export interface RadioInfo {
-    name: string,
-    description: string,
-    genre: string,
-    url: string,
-    listeners: number,
-    peakListeners: number,
-    currentSong: string,
-    streamStart: string
+    name: string;
+    description: string;
+    genre: string;
+    url: string;
+    listeners: number;
+    peakListeners: number;
+    currentSong: string;
+    streamStart: string;
+    mood: RadioMood;
+}
+
+export type RadioMood =
+    | 'neutral'
+    | 'energetic'
+    | 'melancholic'
+    | 'dark'
+    | 'dreamy'
+    | 'aggressive'
+    | 'euphoric'
+    | 'groovy'
+    | 'hypnotic'
+    | 'intimate';
+
+export interface TrackInfo {
+    trackId: string,
+    artist: string;
+    title: string;
+    playedAt: number;
+}
+
+export interface PlaybackHistory {
+    tracks: TrackInfo[];
 }
 
 export interface TrackInfo {
     artist: string;
     title: string;
-    playedAt: string;
+    playedAt: number;
 }
 
 export interface PlaybackHistory {

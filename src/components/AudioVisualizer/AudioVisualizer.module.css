@@ -1,0 +1,46 @@
+.visualizer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 44px;
+  min-width: 100px;
+  overflow: hidden;
+  opacity: 0.35;
+  transition: opacity 250ms ease;
+}
+
+.bar {
+  width: 3px;
+  min-height: 3px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--color-accent);
+  transform: scaleY(0.35);
+  transform-origin: center;
+}
+
+.active {
+  opacity: 1;
+}
+
+.active .bar {
+  animation: equalize 850ms ease-in-out infinite alternate;
+}
+
+@keyframes equalize {
+  0% {
+    transform: scaleY(0.25);
+  }
+
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .active .bar {
+    animation: none;
+    transform: scaleY(0.6);
+  }
+}
