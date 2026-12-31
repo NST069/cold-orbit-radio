@@ -41,6 +41,16 @@ export interface PlaybackHistory {
     tracks: TrackInfo[];
 }
 
+export interface TrackInfo {
+    artist: string;
+    title: string;
+    playedAt: string;
+}
+
+export interface PlaybackHistory {
+    tracks: TrackInfo[];
+}
+
 const API_URL = process.env.REACT_APP_ENDPOINT;
 
 export async function fetchNowPlaying(): Promise<NowPlaying> {
