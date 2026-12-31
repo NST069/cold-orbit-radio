@@ -32,7 +32,6 @@ const App = () => {
         nowPlaying,
         radioInfo,
         playbackHistory,
-        playbackHistory,
         loading,
     } = useRadio();
 
